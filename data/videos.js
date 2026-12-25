@@ -26,6 +26,13 @@ window.PORTFOLIO_DATA = {
     "categoryLine": "类目：3C/宠物/家居/户外",
     "availability": "TikTok 美/日/德 · 抖音千川素材编导",
     "videoBaseUrl": "",
+    "welcome": {
+      "enabled": true,
+      "badge": "WELCOME · 杨灿的 9:16 作品集",
+      "title": "你好，欢迎来到杨灿的作品集",
+      "message": "深耕 TikTok（美/日/德）出海爆款与抖音千川投流素材，覆盖 3C / 宠物 / 家居 / 户外类目。\n所有作品支持自动预览，点击任意一条即可铺满全屏有声观看。",
+      "buttonText": "进入作品集"
+    },
     "contact": {
       "wechat": "+86 19872422142",
       "email": "1550406729@qq.com",

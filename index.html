@@ -30,6 +30,13 @@
       </a>
 
       <div class="header-actions">
+        <button type="button" class="btn-ghost" id="openWelcomeEditorBtn" title="在页面直接设置欢迎语或生成定制欢迎链接">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+          </svg>
+          <span>欢迎语</span>
+        </button>
+
         <button type="button" class="btn-ghost" id="openFeedBtn" title="直接进入全屏竖屏刷片模式">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="6" y="2" width="12" height="20" rx="2.5"></rect>
@@ -76,6 +83,11 @@
         <div class="category-tabs" id="categoryTabs" role="tablist" aria-label="作品分类"></div>
 
         <div class="toolbar-right">
+          <button type="button" class="autoplay-toggle is-active" id="autoplayToggleBtn" aria-pressed="true" title="开启/关闭画廊全部自动静音播放">
+            <span class="autoplay-dot" aria-hidden="true"></span>
+            <span id="autoplayToggleLabel">自动播放</span>
+          </button>
+
           <div class="density-control" role="group" aria-label="桌面端列数">
             <button type="button" class="density-btn is-active" data-cols="3" title="3 列视图">3列</button>
             <button type="button" class="density-btn" data-cols="4" title="4 列视图">4列</button>
@@ -99,12 +111,24 @@
   <footer class="site-footer">
     <div class="footer-inner">
       <span id="footerBrand">© 2026 REEL.STUDIO · 9:16 VERTICAL PORTFOLIO</span>
-      <span class="footer-hint">悬停静音预览 · 点击全屏播放 · 支持键盘 ↑↓ / 滚轮 / 触屏滑动切片</span>
+      <span class="footer-hint">全部自动预览 · 点击铺满全屏高斯影院 · 支持键盘 ↑↓ / 滚轮 / 触屏滑动切换</span>
     </div>
   </footer>
 
-  <!-- Immersive 9:16 Vertical Swipeable Reel Viewer -->
+  <!-- Immersive Fullscreen 9:16 Vertical Swipeable Reel Viewer with Real-Time Gaussian Blur -->
   <div class="reel-overlay" id="reelOverlay" aria-hidden="true" role="dialog" aria-modal="true" aria-label="全屏竖屏视频播放器">
+    <div class="reel-blur-layer" aria-hidden="true">
+      <video
+        id="reelBlurVideo"
+        class="reel-blur-video"
+        muted
+        loop
+        playsinline
+        webkit-playsinline
+        preload="auto"
+      ></video>
+      <div class="reel-blur-veil"></div>
+    </div>
     <div class="reel-ambient" id="reelAmbient" aria-hidden="true"></div>
 
     <!-- Top Floating Bar -->
@@ -332,6 +356,78 @@
       </div>
 
       <div class="social-links" id="socialLinks"></div>
+    </div>
+  </div>
+
+  <!-- Frosted Gaussian Welcome Splash Overlay -->
+  <div class="welcome-overlay" id="welcomeOverlay" aria-hidden="true" role="dialog" aria-modal="true" aria-label="欢迎语">
+    <div class="welcome-card">
+      <button type="button" class="modal-close welcome-skip-btn" id="welcomeCloseBtn" aria-label="关闭欢迎页">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+      <div class="welcome-badge" id="welcomeBadge">WELCOME · 杨灿的 9:16 作品集</div>
+      <h2 class="welcome-title" id="welcomeTitle">你好，欢迎来到杨灿的作品集</h2>
+      <p class="welcome-message" id="welcomeMessage"></p>
+      <div class="welcome-actions">
+        <button type="button" class="btn-welcome-enter" id="welcomeEnterBtn">
+          <span id="welcomeBtnText">进入作品集</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- On-Page Welcome Greeting Editor Modal -->
+  <div class="modal-backdrop" id="welcomeEditorModal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="设置欢迎语">
+    <div class="modal-card modal-card-wide">
+      <div class="modal-header">
+        <div>
+          <p class="modal-eyebrow">WELCOME SETTING</p>
+          <h3 class="modal-title">设置页面欢迎语</h3>
+        </div>
+        <button type="button" class="modal-close" id="closeWelcomeEditorBtn" aria-label="关闭">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <p class="modal-note">可以直接修改进站欢迎语并预览；点击「复制专属欢迎链接」可把定制问候语打包进网址，发给不同 HR 或甲方时对方打开就能看到专属问候。</p>
+
+      <div class="welcome-form">
+        <label class="switch-row" for="welcomeEnabledInput">
+          <span>进站自动显示欢迎语弹窗</span>
+          <input type="checkbox" id="welcomeEnabledInput" class="toggle-checkbox" checked />
+        </label>
+
+        <div class="field-group">
+          <label class="field-label" for="welcomeTitleInput">欢迎语标题</label>
+          <input type="text" id="welcomeTitleInput" class="field-input" maxlength="60" placeholder="例如：你好，欢迎来到杨灿的作品集" />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="welcomeMsgInput">欢迎语正文</label>
+          <textarea id="welcomeMsgInput" class="field-textarea" rows="3" maxlength="240" placeholder="输入想对访客 / 面试官 / 甲方说的话（支持换行）"></textarea>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="welcomeBtnInput">进入按钮文案</label>
+          <input type="text" id="welcomeBtnInput" class="field-input" maxlength="20" placeholder="进入作品集" />
+        </div>
+      </div>
+
+      <div class="editor-actions">
+        <button type="button" class="btn-primary" id="saveAndPreviewWelcomeBtn">保存并立即预览</button>
+        <button type="button" class="btn-ghost" id="copyWelcomeLinkBtn">复制专属欢迎链接</button>
+        <button type="button" class="btn-text-muted" id="resetWelcomeBtn">恢复默认</button>
+      </div>
     </div>
   </div>
 
